@@ -1,0 +1,154 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "Student profile and real-time learning journey progress across the 4 Digital Skills stages.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "normalizedName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "className": {
+          "type": "string",
+          "enum": ["1م / أ", "1م / ب"]
+        },
+        "currentStage": {
+          "type": "number"
+        },
+        "completedStages": {
+          "type": "array"
+        },
+        "answeredCount": {
+          "type": "number"
+        },
+        "correctCount": {
+          "type": "number"
+        },
+        "totalQuestions": {
+          "type": "number"
+        },
+        "scorePercent": {
+          "type": "number"
+        },
+        "points": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "normalizedName",
+        "className",
+        "currentStage",
+        "completedStages",
+        "answeredCount",
+        "correctCount",
+        "totalQuestions",
+        "scorePercent",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Answer": {
+      "title": "Answer",
+      "description": "Immutable student answer record for a single curriculum question.",
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "stageId": {
+          "type": "string",
+          "enum": ["unit1", "unit2", "unit3", "unit4"]
+        },
+        "selectedIndex": {
+          "type": "number"
+        },
+        "correctIndex": {
+          "type": "number"
+        },
+        "isCorrect": {
+          "type": "boolean"
+        },
+        "answeredAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "questionId",
+        "stageId",
+        "selectedIndex",
+        "correctIndex",
+        "isCorrect",
+        "answeredAt"
+      ]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Verified teacher/admin privilege marker document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80
+        }
+      },
+      "required": ["uid", "email", "displayName"]
+    }
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Stores each student's class, stage progress, aggregate score, and completion lock."
+    },
+    "/students/{studentId}/answers/{questionId}": {
+      "schema": { "$ref": "#/entities/Answer" },
+      "description": "Stores each student's individual question answers immutably."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Optional extra verified teacher admin UIDs."
+    }
+  }
+}
